@@ -1,0 +1,199 @@
+/* Custom CSS styles for Student Dropout Prediction System */
+
+/* Dashboard cards */
+.dashboard-card {
+    transition: transform 0.2s ease;
+    height: 100%;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Risk level badges */
+.risk-badge {
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+}
+
+/* Charts and visualizations */
+.chart-container {
+    min-height: 300px;
+    margin-bottom: 2rem;
+}
+
+/* Feature importance display */
+.feature-importance-bar {
+    height: 24px;
+    margin-bottom: 4px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    color: white;
+    padding-left: 8px;
+    font-weight: bold;
+    background-color: var(--bs-primary);
+}
+
+.feature-importance-bar.positive {
+    background-color: var(--bs-success);
+}
+
+.feature-importance-bar.negative {
+    background-color: var(--bs-danger);
+}
+
+/* Prediction form */
+.prediction-form {
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Results page */
+.result-header {
+    padding: 2rem;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.result-header.high-risk {
+    background-color: rgba(var(--bs-danger-rgb), 0.1);
+    border-left: 5px solid var(--bs-danger);
+}
+
+.result-header.medium-risk {
+    background-color: rgba(var(--bs-warning-rgb), 0.1);
+    border-left: 5px solid var(--bs-warning);
+}
+
+.result-header.low-risk {
+    background-color: rgba(var(--bs-success-rgb), 0.1);
+    border-left: 5px solid var(--bs-success);
+}
+
+.probability-gauge {
+    position: relative;
+    width: 200px;
+    height: 100px;
+    margin: 0 auto 20px;
+}
+
+.gauge-body {
+    position: absolute;
+    width: 100%;
+    height: 200px;
+    border-top-left-radius: 100px;
+    border-top-right-radius: 100px;
+    background-color: var(--bs-gray-700);
+    overflow: hidden;
+}
+
+.gauge-fill {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    transition: height 1s ease-out;
+    background: linear-gradient(to top, 
+        var(--bs-success), 
+        var(--bs-warning) 50%, 
+        var(--bs-danger) 100%);
+}
+
+.gauge-value {
+    position: absolute;
+    bottom: -40px;
+    width: 100%;
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+/* API documentation styles */
+.api-endpoint {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: rgba(var(--bs-light-rgb), 0.1);
+}
+
+.endpoint-url {
+    font-family: monospace;
+    padding: 0.5rem;
+    background-color: var(--bs-dark);
+    border-radius: 0.3rem;
+    color: var(--bs-light);
+}
+
+.json-example {
+    font-family: monospace;
+    background-color: var(--bs-dark);
+    color: var(--bs-light);
+    padding: 1rem;
+    border-radius: 0.3rem;
+    white-space: pre-wrap;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* File upload styles */
+.drag-drop-area {
+    border: 2px dashed var(--bs-secondary);
+    border-radius: 8px;
+    padding: 40px 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.drag-drop-area:hover,
+.drag-drop-area.active {
+    border-color: var(--bs-primary);
+    background-color: rgba(var(--bs-primary-rgb), 0.05);
+}
+
+.drag-drop-icon {
+    font-size: 48px;
+    color: var(--bs-secondary);
+    margin-bottom: 15px;
+}
+
+/* Loading spinner */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    visibility: hidden;
+    opacity: 0;
+    transition: visibility 0s linear 0.3s, opacity 0.3s;
+}
+
+.loading-overlay.visible {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+.spinner-container {
+    text-align: center;
+    color: white;
+}
+
+.spinner-border {
+    width: 4rem;
+    height: 4rem;
+}

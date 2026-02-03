@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+
+{% block title %}API Documentation - Student Dropout Prediction System{% endblock %}
+
+{% block page_title %}API Documentation{% endblock %}
+{% block page_subtitle %}Integrate dropout predictions into your own applications{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">API Reference</h3>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    This API allows you to programmatically access the Student Dropout Prediction System.
+                    You can list datasets and models, and make dropout predictions using the trained models.
+                </p>
+                
+                <div class="alert alert-info mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    All requests return JSON responses. The API uses standard HTTP response codes to indicate success or failure.
+                </div>
+                
+                <!-- API Endpoints -->
+                <h4>Available Endpoints</h4>
+                
+                <!-- List Models Endpoint -->
+                <div class="api-endpoint">
+                    <h5>List Available Models</h5>
+                    <div class="endpoint-url mb-3">
+                        <code>GET /api/models</code>
+                    </div>
+                    <p>Returns a list of all trained models with their performance metrics.</p>
+                    
+                    <h6>Response Example:</h6>
+                    <div class="json-example">
+{
+  "models": [
+    {
+      "id": 1,
+      "dataset_id": 2,
+      "dataset_name": "student_data.csv",
+      "accuracy": 0.85,
+      "f1_score": 0.82,
+      "training_date": "2023-09-15T14:32:10"
+    },
+    {
+      "id": 2,
+      "dataset_id": 3,
+      "dataset_name": "college_dropout_data.xlsx",
+      "accuracy": 0.91,
+      "f1_score": 0.89,
+      "training_date": "2023-09-16T10:15:42"
+    }
+  ]
+}
+                    </div>
+                </div>
+                
+                <!-- List Datasets Endpoint -->
+                <div class="api-endpoint">
+                    <h5>List Available Datasets</h5>
+                    <div class="endpoint-url mb-3">
+                        <code>GET /api/datasets</code>
+                    </div>
+                    <p>Returns a list of all uploaded datasets.</p>
+                    
+                    <h6>Response Example:</h6>
+                    <div class="json-example">
+{
+  "datasets": [
+    {
+      "id": 1,
+      "name": "student_data.csv",
+      "rows": 500,
+      "columns": 15,
+      "upload_date": "2023-09-14T09:28:33"
+    },
+    {
+      "id": 2,
+      "name": "college_dropout_data.xlsx",
+      "rows": 1250,
+      "columns": 22,
+      "upload_date": "2023-09-15T11:42:15"
+    }
+  ]
+}
+                    </div>
+                </div>
+                
+                <!-- Make Prediction Endpoint -->
+                <div class="api-endpoint">
+                    <h5>Make Dropout Prediction</h5>
+                    <div class="endpoint-url mb-3">
+                        <code>POST /api/predict</code>
+                    </div>
+                    <p>Predicts dropout risk for a student based on the provided data.</p>
+                    
+                    <h6>Request Parameters:</h6>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>model_id</td>
+                                <td>Integer</td>
+                                <td>ID of the trained model to use for prediction</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <td>student_data</td>
+                                <td>Object</td>
+                                <td>Student information matching the features required by the model</td>
+                                <td>Yes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <h6>Request Example:</h6>
+                    <div class="json-example">
+{
+  "model_id": 1,
+  "student_data": {
+    "age": 19,
+    "gender": "Female",
+    "ethnicity": "Hispanic",
+    "residence": "Urban",
+    "gpa": 2.7,
+    "attendance": 82,
+    "study_hours": 10,
+    "family_income": 45000,
+    "parent_education": "High School",
+    "extracurricular": "Yes"
+  }
+}
+                    </div>
+                    
+                    <h6>Response Example:</h6>
+                    <div class="json-example">
+{
+  "prediction_id": 42,
+  "dropout_probability": 0.38,
+  "risk_level": "Medium"
+}
+                    </div>
+                    
+                    <h6>Error Response:</h6>
+                    <div class="json-example">
+{
+  "error": "Missing required feature: gpa"
+}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Code Examples Card -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">Code Examples</h4>
+            </div>
+            <div class="card-body">
+                <h5>Python Example</h5>
+                <div class="json-example">
+import requests
+import json
+
+# API endpoint
+api_url = "http://localhost:5000/api/predict"
+
+# Student data
+student_data = {
+    "model_id": 1,
+    "student_data": {
+        "age": 19,
+        "gender": "Male",
+        "gpa": 2.5,
+        "attendance": 75,
+        "study_hours": 8,
+        "family_income": 52000,
+        "parent_education": "College",
+        "extracurricular": "No"
+    }
+}
+
+# Make the request
+response = requests.post(
+    api_url, 
+    json=student_data
+)
+
+# Process the response
+if response.status_code == 200:
+    result = response.json()
+    print(f"Dropout Risk: {result['risk_level']}")
+    print(f"Probability: {result['dropout_probability']:.2%}")
+else:
+    print(f"Error: {response.json()['error']}")
+                </div>
+                
+                <h5 class="mt-4">JavaScript Example</h5>
+                <div class="json-example">
+// API endpoint
+const apiUrl = 'http://localhost:5000/api/predict';
+
+// Student data
+const studentData = {
+  model_id: 1,
+  student_data: {
+    age: 19,
+    gender: 'Female',
+    gpa: 3.2,
+    attendance: 90,
+    study_hours: 15,
+    family_income: 65000,
+    parent_education: 'Bachelor',
+    extracurricular: 'Yes'
+  }
+};
+
+// Make the request
+fetch(apiUrl, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify(studentData)
+})
+.then(response => response.json())
+.then(data => {
+  console.log(`Dropout Risk: ${data.risk_level}`);
+  console.log(`Probability: ${(data.dropout_probability * 100).toFixed(2)}%`);
+})
+.catch(error => {
+  console.error('Error:', error);
+});
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tips Card -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">API Usage Tips</h4>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li class="mb-3">
+                        <strong>Model Selection:</strong>
+                        <p class="small mb-0">Use the <code>/api/models</code> endpoint to find the best model for your needs based on accuracy and other metrics.</p>
+                    </li>
+                    <li class="mb-3">
+                        <strong>Required Features:</strong>
+                        <p class="small mb-0">Each model requires specific features. Make sure your request includes all the necessary student data fields.</p>
+                    </li>
+                    <li class="mb-3">
+                        <strong>Data Types:</strong>
+                        <p class="small mb-0">Ensure your data uses the correct types: numeric values for numeric fields and string values for categorical fields.</p>
+                    </li>
+                    <li class="mb-3">
+                        <strong>Error Handling:</strong>
+                        <p class="small mb-0">Always implement proper error handling to deal with API errors gracefully in your application.</p>
+                    </li>
+                    <li>
+                        <strong>Batch Processing:</strong>
+                        <p class="small mb-0">For batch predictions of multiple students, make individual API calls for each student.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

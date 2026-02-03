@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Student Dropout Prediction System{% endblock %}
+
+{% block page_title %}Student Dropout Prediction Dashboard{% endblock %}
+{% block page_subtitle %}Use machine learning to predict and prevent student dropouts{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title">About This System</h2>
+                <p class="card-text">
+                    This system uses machine learning to predict the likelihood of student dropouts based on various factors
+                    including demographics, academic performance, socioeconomic factors, and behavioral patterns.
+                </p>
+                <p class="card-text">
+                    By identifying at-risk students early, educators and administrators can implement targeted interventions
+                    to improve student retention and academic success.
+                </p>
+                <div class="mt-4">
+                    <h5>Features:</h5>
+                    <ul>
+                        <li><strong>Data Upload and Preprocessing:</strong> Upload student data in CSV or Excel format</li>
+                        <li><strong>Predictive Modeling:</strong> Train logistic regression models on your data</li>
+                        <li><strong>Individual Predictions:</strong> Make predictions for individual students</li>
+                        <li><strong>Visualizations:</strong> Interactive charts and visualizations of your data</li>
+                        <li><strong>API Access:</strong> Programmatically access the model via REST API</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-upload dashboard-icon text-primary"></i>
+                <h3 class="card-title">Upload Data</h3>
+                <p class="card-text">Upload student data to analyze and build prediction models.</p>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload Data</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-brain dashboard-icon text-info"></i>
+                <h3 class="card-title">Train Model</h3>
+                <p class="card-text">Create and train dropout prediction models on your data.</p>
+                <a href="{{ url_for('model') }}" class="btn btn-info">Train Model</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line dashboard-icon text-success"></i>
+                <h3 class="card-title">Make Predictions</h3>
+                <p class="card-text">Use trained models to predict student dropout risk.</p>
+                <a href="{{ url_for('predict') }}" class="btn btn-success">Make Predictions</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent activity section -->
+<div class="row mb-4">
+    <!-- Recent datasets -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary bg-opacity-10">
+                <h4 class="mb-0">
+                    <i class="fas fa-database me-2"></i> Recent Datasets
+                </h4>
+            </div>
+            <div class="card-body p-0">
+                {% if datasets %}
+                <ul class="list-group list-group-flush">
+                    {% for dataset in datasets %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="{{ url_for('dataset_detail', dataset_id=dataset.id) }}" class="text-decoration-none">
+                                {{ dataset.original_filename }}
+                            </a>
+                            <div class="small text-muted">
+                                {{ dataset.rows }} rows, {{ dataset.columns }} columns
+                            </div>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ dataset.upload_date.strftime('%Y-%m-%d') }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="p-4 text-center">
+                    <p class="text-muted">No datasets uploaded yet</p>
+                    <a href="{{ url_for('upload') }}" class="btn btn-sm btn-outline-primary">Upload Data</a>
+                </div>
+                {% endif %}
+            </div>
+            {% if datasets %}
+            <div class="card-footer">
+                <a href="{{ url_for('upload') }}" class="btn btn-sm btn-outline-primary w-100">View All Datasets</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent models -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info bg-opacity-10">
+                <h4 class="mb-0">
+                    <i class="fas fa-brain me-2"></i> Recent Models
+                </h4>
+            </div>
+            <div class="card-body p-0">
+                {% if models %}
+                <ul class="list-group list-group-flush">
+                    {% for model in models %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="{{ url_for('model_detail', model_id=model.id) }}" class="text-decoration-none">
+                                Model #{{ model.id }}
+                            </a>
+                            <div class="small text-muted">
+                                Accuracy: {{ (model.accuracy * 100)|round(2) }}%
+                            </div>
+                        </div>
+                        <span class="badge bg-info rounded-pill">{{ model.training_date.strftime('%Y-%m-%d') }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="p-4 text-center">
+                    <p class="text-muted">No models trained yet</p>
+                    <a href="{{ url_for('model') }}" class="btn btn-sm btn-outline-info">Train Model</a>
+                </div>
+                {% endif %}
+            </div>
+            {% if models %}
+            <div class="card-footer">
+                <a href="{{ url_for('model') }}" class="btn btn-sm btn-outline-info w-100">View All Models</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent predictions -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success bg-opacity-10">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i> Recent Predictions
+                </h4>
+            </div>
+            <div class="card-body p-0">
+                {% if predictions %}
+                <ul class="list-group list-group-flush">
+                    {% for prediction in predictions %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="{{ url_for('prediction_detail', prediction_id=prediction.id) }}" class="text-decoration-none">
+                                {{ prediction.student_identifier or 'Student #' + prediction.id|string }}
+                            </a>
+                            <div class="small text-muted">
+                                Risk: {{ prediction.dropout_risk }}
+                            </div>
+                        </div>
+                        <span class="badge bg-{{ prediction.risk_color }} rounded-pill">
+                            {{ (prediction.prediction_result * 100)|round }}%
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="p-4 text-center">
+                    <p class="text-muted">No predictions made yet</p>
+                    <a href="{{ url_for('predict') }}" class="btn btn-sm btn-outline-success">Make Prediction</a>
+                </div>
+                {% endif %}
+            </div>
+            {% if predictions %}
+            <div class="card-footer">
+                <a href="{{ url_for('predict') }}" class="btn btn-sm btn-outline-success w-100">View All Predictions</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- How it works section -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">How It Works</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="card h-100 bg-dark bg-opacity-10">
+                            <div class="card-body">
+                                <span class="badge bg-primary rounded-pill mb-3">Step 1</span>
+                                <i class="fas fa-upload fa-2x mb-3 text-primary"></i>
+                                <h5>Upload Data</h5>
+                                <p class="small">Upload your student dataset with demographic, academic, socioeconomic, and behavioral data.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="card h-100 bg-dark bg-opacity-10">
+                            <div class="card-body">
+                                <span class="badge bg-primary rounded-pill mb-3">Step 2</span>
+                                <i class="fas fa-search fa-2x mb-3 text-primary"></i>
+                                <h5>Preprocess Data</h5>
+                                <p class="small">The system analyzes and prepares your data for model training.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="card h-100 bg-dark bg-opacity-10">
+                            <div class="card-body">
+                                <span class="badge bg-primary rounded-pill mb-3">Step 3</span>
+                                <i class="fas fa-brain fa-2x mb-3 text-primary"></i>
+                                <h5>Train Model</h5>
+                                <p class="small">Train a logistic regression model to identify patterns in your data.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="card h-100 bg-dark bg-opacity-10">
+                            <div class="card-body">
+                                <span class="badge bg-primary rounded-pill mb-3">Step 4</span>
+                                <i class="fas fa-chart-line fa-2x mb-3 text-primary"></i>
+                                <h5>Make Predictions</h5>
+                                <p class="small">Use the trained model to predict dropout risk for individual students.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

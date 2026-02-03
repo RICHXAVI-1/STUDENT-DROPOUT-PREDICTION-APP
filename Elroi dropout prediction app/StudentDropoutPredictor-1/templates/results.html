@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+
+{% block title %}Prediction Results - Student Dropout Prediction System{% endblock %}
+
+{% block page_title %}Prediction Results{% endblock %}
+{% block page_subtitle %}Detailed analysis of dropout risk prediction{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <!-- Main Results Card -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Dropout Risk Assessment</h3>
+                <a href="{{ url_for('predict') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Predictions
+                </a>
+            </div>
+            
+            <!-- Result Header with Risk Level -->
+            <div class="result-header {{ 'high-risk' if prediction.dropout_risk == 'High' else 'medium-risk' if prediction.dropout_risk == 'Medium' else 'low-risk' }}">
+                <div class="row align-items-center">
+                    <div class="col-md-7">
+                        <h4>
+                            {{ prediction.student_identifier or 'Student #' + prediction.id|string }}
+                        </h4>
+                        <p class="text-muted mb-2">Prediction made on {{ prediction.prediction_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                        
+                        <div class="mt-3">
+                            <h5>Risk Assessment:</h5>
+                            <h2>
+                                <span class="badge bg-{{ prediction.risk_color }} risk-badge">
+                                    {{ prediction.dropout_risk }} Risk
+                                </span>
+                            </h2>
+                            <p class="lead">
+                                {% if prediction.dropout_risk == 'High' %}
+                                    This student has a high risk of dropping out and requires immediate intervention.
+                                {% elif prediction.dropout_risk == 'Medium' %}
+                                    This student has a moderate risk of dropping out and should be monitored.
+                                {% else %}
+                                    This student has a low risk of dropping out but should still be supported.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-5 text-center">
+                        <!-- Probability Gauge -->
+                        <div class="probability-gauge">
+                            <div class="gauge-body">
+                                <div class="gauge-fill" style="height: {{ (prediction.prediction_result * 100)|int }}%;"></div>
+                            </div>
+                            <div class="gauge-value">
+                                {{ (prediction.prediction_result * 100)|int }}%
+                            </div>
+                        </div>
+                        <p class="text-center">Dropout Probability</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <!-- Intervention Recommendations -->
+                <div class="mb-4">
+                    <h4>Recommended Interventions</h4>
+                    
+                    <div class="row mt-3">
+                        {% if prediction.dropout_risk == 'High' %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-danger bg-opacity-10 border-danger">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-user-md me-2"></i> Academic Counseling</h5>
+                                        <p>Schedule immediate academic counseling sessions to address challenges and create a success plan.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-danger bg-opacity-10 border-danger">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-users me-2"></i> Support Group</h5>
+                                        <p>Enroll in a peer support group to build connections and motivation with similar students.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-danger bg-opacity-10 border-danger">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-hand-holding-usd me-2"></i> Financial Aid</h5>
+                                        <p>Review financial aid options and potential assistance programs to reduce financial burden.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif prediction.dropout_risk == 'Medium' %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-warning bg-opacity-10 border-warning">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-book me-2"></i> Study Skills Workshop</h5>
+                                        <p>Recommend participation in study skills and time management workshops.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-warning bg-opacity-10 border-warning">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-chalkboard-teacher me-2"></i> Tutoring</h5>
+                                        <p>Offer subject-specific tutoring sessions for academic areas that need improvement.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-warning bg-opacity-10 border-warning">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-calendar-check me-2"></i> Regular Check-ins</h5>
+                                        <p>Schedule bi-weekly check-in meetings with an advisor to monitor progress.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-success bg-opacity-10 border-success">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-star me-2"></i> Academic Planning</h5>
+                                        <p>Provide guidance on long-term academic planning and goal setting.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-success bg-opacity-10 border-success">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-clipboard-list me-2"></i> Semester Review</h5>
+                                        <p>Conduct end-of-semester review sessions to maintain current progress.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 bg-success bg-opacity-10 border-success">
+                                    <div class="card-body">
+                                        <h5><i class="fas fa-award me-2"></i> Enrichment Opportunities</h5>
+                                        <p>Suggest enrichment opportunities like research projects or leadership roles.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Input Data Section -->
+                <div class="mt-4">
+                    <h4>Student Information Used for Prediction</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for key, value in input_data.items() %}
+                                <tr>
+                                    <td>{{ key|replace('_', ' ')|title }}</td>
+                                    <td>{{ value }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Export Options -->
+                <div class="d-flex justify-content-end mt-4">
+                    <button class="btn btn-outline-primary me-2" onclick="window.print()">
+                        <i class="fas fa-print me-1"></i> Print Report
+                    </button>
+                    <a href="{{ url_for('predict') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i> New Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Model Information Card -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">Model Information</h4>
+            </div>
+            <div class="card-body">
+                <h5>Model #{{ prediction.model.id }}</h5>
+                <p class="text-muted">Used for this prediction</p>
+                
+                <div class="mt-3">
+                    <h6>Model Performance:</h6>
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <th>Accuracy:</th>
+                                <td>{{ (prediction.model.accuracy * 100)|round(2) }}%</td>
+                            </tr>
+                            <tr>
+                                <th>F1 Score:</th>
+                                <td>{{ (prediction.model.f1_score * 100)|round(2) }}%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-3">
+                    <a href="{{ url_for('model_detail', model_id=prediction.model.id) }}" class="btn btn-outline-info btn-sm w-100">
+                        <i class="fas fa-info-circle me-1"></i> View Model Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Risk Factors Card -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Understanding Risk Factors</h4>
+            </div>
+            <div class="card-body">
+                <p>Factors that may contribute to dropout risk:</p>
+                
+                <div class="accordion" id="riskFactorsAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="academicHeader">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#academicCollapse" aria-expanded="false" aria-controls="academicCollapse">
+                                <i class="fas fa-book me-2"></i> Academic Factors
+                            </button>
+                        </h2>
+                        <div id="academicCollapse" class="accordion-collapse collapse" aria-labelledby="academicHeader" 
+                             data-bs-parent="#riskFactorsAccordion">
+                            <div class="accordion-body">
+                                <ul class="mb-0">
+                                    <li>Low GPA (below 2.0)</li>
+                                    <li>Failing multiple courses</li>
+                                    <li>Poor attendance (below 80%)</li>
+                                    <li>Lack of engagement in class</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="socioeconomicHeader">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#socioeconomicCollapse" aria-expanded="false" aria-controls="socioeconomicCollapse">
+                                <i class="fas fa-dollar-sign me-2"></i> Socioeconomic Factors
+                            </button>
+                        </h2>
+                        <div id="socioeconomicCollapse" class="accordion-collapse collapse" aria-labelledby="socioeconomicHeader" 
+                             data-bs-parent="#riskFactorsAccordion">
+                            <div class="accordion-body">
+                                <ul class="mb-0">
+                                    <li>Financial difficulties</li>
+                                    <li>Need to work full-time</li>
+                                    <li>Low parental education levels</li>
+                                    <li>Housing instability</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="personalHeader">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#personalCollapse" aria-expanded="false" aria-controls="personalCollapse">
+                                <i class="fas fa-user me-2"></i> Personal Factors
+                            </button>
+                        </h2>
+                        <div id="personalCollapse" class="accordion-collapse collapse" aria-labelledby="personalHeader" 
+                             data-bs-parent="#riskFactorsAccordion">
+                            <div class="accordion-body">
+                                <ul class="mb-0">
+                                    <li>Mental health challenges</li>
+                                    <li>Lack of social integration</li>
+                                    <li>Discipline problems</li>
+                                    <li>Lack of motivation or goals</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Risk factors often interact and compound each other. Holistic interventions that address multiple factors tend to be most effective.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate gauge filling
+    const gaugeFill = document.querySelector('.gauge-fill');
+    if (gaugeFill) {
+        // Start with zero height then animate to full height
+        gaugeFill.style.height = '0%';
+        setTimeout(function() {
+            gaugeFill.style.height = '{{ (prediction.prediction_result * 100)|int }}%';
+        }, 100);
+    }
+});
+</script>
+{% endblock %}

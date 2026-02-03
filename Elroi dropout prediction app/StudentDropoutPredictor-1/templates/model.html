@@ -1,0 +1,460 @@
+{% extends 'base.html' %}
+
+{% block title %}Model Training - Student Dropout Prediction System{% endblock %}
+
+{% block page_title %}Model Training{% endblock %}
+{% block page_subtitle %}Train and evaluate dropout prediction models{% endblock %}
+
+{% block content %}
+<!-- Model Detail Mode -->
+{% if model %}
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">Model Results</h3>
+                    <a href="{{ url_for('model') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Models
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h4>Model #{{ model.id }}</h4>
+                            <p class="text-muted">Trained on {{ model.training_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                            
+                            <div class="mt-3">
+                                <h5>Model Performance Metrics</h5>
+                                <table class="table table-sm">
+                                    <tbody>
+                                        <tr>
+                                            <th>Accuracy:</th>
+                                            <td>{{ (model.accuracy * 100)|round(2) }}%</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Precision:</th>
+                                            <td>{{ (model.precision * 100)|round(2) }}%</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Recall:</th>
+                                            <td>{{ (model.recall * 100)|round(2) }}%</td>
+                                        </tr>
+                                        <tr>
+                                            <th>F1 Score:</th>
+                                            <td>{{ (model.f1_score * 100)|round(2) }}%</td>
+                                        </tr>
+                                        <tr>
+                                            <th>ROC AUC:</th>
+                                            <td>{{ (model.roc_auc * 100)|round(2) }}%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <a href="{{ url_for('predict') }}?model_id={{ model.id }}" class="btn btn-primary">
+                                    <i class="fas fa-chart-line me-1"></i> Make Predictions with This Model
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Feature Importance Visualization -->
+                            <h5>Feature Importance</h5>
+                            <div class="card">
+                                <div class="card-body p-2">
+                                    {% if feature_chart %}
+                                        {{ feature_chart|safe }}
+                                    {% else %}
+                                        <div class="alert alert-info">
+                                            No feature importance data available.
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Feature Importance Details -->
+                            <div class="mt-3">
+                                <h5>Top Features</h5>
+                                {% if feature_importance %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Feature</th>
+                                                    <th>Importance</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for feature in feature_importance %}
+                                                <tr>
+                                                    <td>{{ feature.feature }}</td>
+                                                    <td>
+                                                        <div class="feature-importance-bar {{ 'positive' if feature.importance > 0 else 'negative' }}" 
+                                                             style="width: {{ 60 * (feature.importance|abs) + 40 }}px">
+                                                            {{ feature.importance|round(4) }}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-info">
+                                        No feature importance data available.
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Model Interpretation -->
+                    <div class="mt-4">
+                        <h4>Model Interpretation</h4>
+                        <div class="card">
+                            <div class="card-body">
+                                <p>This logistic regression model predicts student dropout risk based on the provided features. Here's how to interpret the results:</p>
+                                
+                                <ul>
+                                    <li><strong>Positive coefficients</strong> (green bars) indicate features that <span class="text-success">increase</span> the likelihood of dropout.</li>
+                                    <li><strong>Negative coefficients</strong> (red bars) indicate features that <span class="text-danger">decrease</span> the likelihood of dropout.</li>
+                                    <li>The <strong>magnitude</strong> (length of the bar) shows how strongly each feature influences the prediction.</li>
+                                </ul>
+                                
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    These insights can help identify key factors affecting student retention and guide intervention strategies.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Dataset Information</h4>
+                </div>
+                <div class="card-body">
+                    <h5>{{ model.dataset.original_filename }}</h5>
+                    <p class="text-muted">Uploaded on {{ model.dataset.upload_date.strftime('%Y-%m-%d') }}</p>
+                    
+                    <div class="mt-3">
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <th>Rows:</th>
+                                    <td>{{ model.dataset.rows }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Columns:</th>
+                                    <td>{{ model.dataset.columns }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Dataset Contains:</h6>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <span class="badge {{ 'bg-success' if model.dataset.has_demographics else 'bg-secondary' }} p-2">
+                                <i class="fas fa-user me-1"></i> Demographics
+                            </span>
+                            <span class="badge {{ 'bg-success' if model.dataset.has_academic else 'bg-secondary' }} p-2">
+                                <i class="fas fa-book me-1"></i> Academic
+                            </span>
+                            <span class="badge {{ 'bg-success' if model.dataset.has_socioeconomic else 'bg-secondary' }} p-2">
+                                <i class="fas fa-home me-1"></i> Socioeconomic
+                            </span>
+                            <span class="badge {{ 'bg-success' if model.dataset.has_behavioral else 'bg-secondary' }} p-2">
+                                <i class="fas fa-chart-bar me-1"></i> Behavioral
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{{ url_for('dataset_detail', dataset_id=model.dataset.id) }}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-eye me-1"></i> View Dataset Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- How to Use This Model -->
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">How to Use This Model</h4>
+                </div>
+                <div class="card-body">
+                    <p>You can use this trained model to:</p>
+                    
+                    <ul>
+                        <li>Make individual student predictions</li>
+                        <li>Access the model through API</li>
+                        <li>Understand key dropout risk factors</li>
+                    </ul>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="{{ url_for('predict') }}?model_id={{ model.id }}" class="btn btn-success">
+                            <i class="fas fa-chart-line me-1"></i> Make Prediction
+                        </a>
+                        <a href="{{ url_for('api_docs') }}" class="btn btn-outline-info">
+                            <i class="fas fa-code me-1"></i> API Documentation
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- Train Model Mode (Default) -->
+{% else %}
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Train New Model</h3>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('model') }}" method="post" id="model-form">
+                        <div class="mb-3">
+                            <label for="dataset-select" class="form-label">Select Dataset</label>
+                            <select class="form-select" id="dataset-select" name="dataset_id" required>
+                                <option value="">Select a dataset</option>
+                                {% for dataset in datasets %}
+                                <option value="{{ dataset.id }}">
+                                    {{ dataset.original_filename }} ({{ dataset.rows }} rows, {{ dataset.columns }} columns)
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                Select the dataset you want to use for training the model.
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="target-column-select" class="form-label">Select Target Column</label>
+                            <select class="form-select" id="target-column-select" name="target_column" required disabled>
+                                <option value="">Select Target Column</option>
+                                <!-- Options will be populated dynamically -->
+                            </select>
+                            <div class="form-text">
+                                Select the column that indicates whether a student has dropped out (1) or not (0).
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="test-size" class="form-label">Test Size (% of data for testing)</label>
+                            <input type="range" class="form-range" id="test-size" name="test_size" min="0.1" max="0.5" step="0.05" value="0.25">
+                            <div class="text-center">
+                                <span id="test-size-value">25%</span>
+                            </div>
+                            <div class="form-text">
+                                Percentage of data to use for testing. The rest will be used for training.
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg" id="train-button">
+                                <i class="fas fa-brain me-1"></i> Train Model
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Model Information</h4>
+                </div>
+                <div class="card-body">
+                    <h5>Logistic Regression Model</h5>
+                    <p>This system uses a logistic regression model to predict the probability of student dropout.</p>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>What is Logistic Regression?</strong>
+                        <p class="mb-0 mt-2">
+                            Logistic regression is a statistical method for analyzing a dataset where the outcome is binary
+                            (in this case, dropout or not). It helps understand how different factors influence the probability
+                            of a student dropping out of school.
+                        </p>
+                    </div>
+                    
+                    <h5 class="mt-4">Features Used</h5>
+                    <p>The model uses various types of student data:</p>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 bg-dark bg-opacity-10">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-user me-2"></i> Demographics</h6>
+                                    <ul class="small mb-0">
+                                        <li>Age</li>
+                                        <li>Gender</li>
+                                        <li>Ethnicity</li>
+                                        <li>Residence</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 bg-dark bg-opacity-10">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-book me-2"></i> Academic</h6>
+                                    <ul class="small mb-0">
+                                        <li>Course grades</li>
+                                        <li>GPA</li>
+                                        <li>Attendance</li>
+                                        <li>Study hours</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 bg-dark bg-opacity-10">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-home me-2"></i> Socioeconomic</h6>
+                                    <ul class="small mb-0">
+                                        <li>Family income</li>
+                                        <li>Parental education</li>
+                                        <li>Employment status</li>
+                                        <li>Financial aid</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 bg-dark bg-opacity-10">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-chart-bar me-2"></i> Behavioral</h6>
+                                    <ul class="small mb-0">
+                                        <li>Disciplinary records</li>
+                                        <li>Extracurricular activities</li>
+                                        <li>Counseling sessions</li>
+                                        <li>School participation</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Trained Models</h3>
+                </div>
+                <div class="card-body p-0">
+                    {% if models %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Dataset</th>
+                                    <th>Accuracy</th>
+                                    <th>Training Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for model in models %}
+                                <tr>
+                                    <td>{{ model.id }}</td>
+                                    <td>
+                                        {% if model.dataset %}
+                                        <a href="{{ url_for('dataset_detail', dataset_id=model.dataset.id) }}" class="text-decoration-none">
+                                            {{ model.dataset.original_filename|truncate(20) }}
+                                        </a>
+                                        {% else %}
+                                        Unknown
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ (model.accuracy * 100)|round(2) }}%</td>
+                                    <td>{{ model.training_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('model_detail', model_id=model.id) }}" class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('predict') }}?model_id={{ model.id }}" class="btn btn-outline-success">
+                                                <i class="fas fa-chart-line"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="p-4 text-center">
+                        <p class="text-muted">No models trained yet</p>
+                        <i class="fas fa-brain fa-3x text-muted mb-3"></i>
+                        <p>Train your first model to get started</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Column Information Container -->
+            <div id="column-info-container" class="mt-4">
+                <!-- Column information will be loaded here when a dataset is selected -->
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Test size slider functionality
+    const testSizeSlider = document.getElementById('test-size');
+    const testSizeValue = document.getElementById('test-size-value');
+    
+    if (testSizeSlider && testSizeValue) {
+        // Update the value display when the slider changes
+        testSizeSlider.addEventListener('input', function() {
+            testSizeValue.textContent = (this.value * 100) + '%';
+        });
+    }
+    
+    // Show loading overlay on form submission
+    const modelForm = document.getElementById('model-form');
+    const trainButton = document.getElementById('train-button');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    
+    if (modelForm && trainButton && loadingOverlay) {
+        modelForm.addEventListener('submit', function(e) {
+            // Basic form validation
+            const datasetSelect = document.getElementById('dataset-select');
+            const targetColumnSelect = document.getElementById('target-column-select');
+            
+            if (!datasetSelect.value) {
+                e.preventDefault();
+                alert('Please select a dataset');
+                return;
+            }
+            
+            if (!targetColumnSelect.value) {
+                e.preventDefault();
+                alert('Please select a target column');
+                return;
+            }
+            
+            // Show loading overlay
+            loadingOverlay.classList.add('visible');
+            
+            // Disable submit button to prevent multiple submissions
+            trainButton.disabled = true;
+            trainButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Training Model...';
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+
+{% block title %}Data Management - Student Dropout Prediction System{% endblock %}
+
+{% block page_title %}Data Management{% endblock %}
+{% block page_subtitle %}Upload and manage student datasets{% endblock %}
+
+{% block content %}
+<!-- Dataset Detail Mode -->
+{% if dataset %}
+    <!-- Dataset details section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">Dataset Details</h3>
+                    <a href="{{ url_for('upload') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Datasets
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h4>{{ dataset.original_filename }}</h4>
+                            <p class="text-muted">Uploaded on {{ dataset.upload_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                            
+                            <div class="mt-3">
+                                <h5>Dataset Properties</h5>
+                                <table class="table table-sm">
+                                    <tbody>
+                                        <tr>
+                                            <th>Rows:</th>
+                                            <td>{{ dataset.rows }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Columns:</th>
+                                            <td>{{ dataset.columns }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Contains Demographics:</th>
+                                            <td>
+                                                {% if dataset.has_demographics %}
+                                                <span class="badge bg-success">Yes</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary">No</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Contains Academic Data:</th>
+                                            <td>
+                                                {% if dataset.has_academic %}
+                                                <span class="badge bg-success">Yes</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary">No</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Contains Socioeconomic Data:</th>
+                                            <td>
+                                                {% if dataset.has_socioeconomic %}
+                                                <span class="badge bg-success">Yes</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary">No</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Contains Behavioral Data:</th>
+                                            <td>
+                                                {% if dataset.has_behavioral %}
+                                                <span class="badge bg-success">Yes</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary">No</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <a href="{{ url_for('model') }}?dataset_id={{ dataset.id }}" class="btn btn-primary">
+                                    <i class="fas fa-brain me-1"></i> Train Model with This Dataset
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Data Visualizations -->
+                            <h5>Data Visualizations</h5>
+                            <!-- Hidden input for data summary -->
+                            <input type="hidden" id="data-summary" value="{{ data_summary }}">
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body p-2">
+                                            <canvas id="target-distribution-chart" height="150"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body p-2">
+                                            <canvas id="gender-distribution-chart" height="150"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body p-2">
+                                            <canvas id="age-distribution-chart" height="150"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body p-2">
+                                            <canvas id="gpa-distribution-chart" height="150"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card mt-3">
+                                <div class="card-body p-2">
+                                    <canvas id="correlation-chart" height="250"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Column information section -->
+                    <div id="column-info-container" class="mt-4">
+                        <!-- Column information will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Data Preview</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        {{ preview_html|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- Upload Mode (Default) -->
+{% else %}
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Upload New Dataset</h3>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="upload-form">
+                        <div class="mb-4">
+                            <label for="file" class="form-label visually-hidden">Select File</label>
+                            <div class="drag-drop-area" id="drag-drop-area">
+                                <i class="fas fa-cloud-upload-alt drag-drop-icon"></i>
+                                <h4>Drag & Drop File Here</h4>
+                                <p class="text-muted">or click to browse files</p>
+                                <p class="small text-muted">Accepted file types: .csv, .xlsx, .xls</p>
+                                <input type="file" class="form-control visually-hidden" id="file" name="file" accept=".csv,.xlsx,.xls">
+                            </div>
+                            <div id="file-info" class="mt-3 d-none">
+                                <div class="alert alert-info d-flex align-items-center">
+                                    <i class="fas fa-file-alt me-2"></i>
+                                    <div>
+                                        <strong>Selected file:</strong> <span id="selected-filename"></span>
+                                    </div>
+                                    <button type="button" class="btn-close ms-auto" id="clear-file"></button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" id="upload-button">
+                                <i class="fas fa-upload me-1"></i> Upload Dataset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Dataset Requirements</h4>
+                </div>
+                <div class="card-body">
+                    <p>Your dataset should include the following types of features:</p>
+                    
+                    <div class="accordion" id="datasetRequirementsAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="demographicsHeading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#demographicsCollapse" aria-expanded="false" aria-controls="demographicsCollapse">
+                                    <i class="fas fa-user me-2"></i> Demographics
+                                </button>
+                            </h2>
+                            <div id="demographicsCollapse" class="accordion-collapse collapse" aria-labelledby="demographicsHeading" data-bs-parent="#datasetRequirementsAccordion">
+                                <div class="accordion-body">
+                                    <ul class="mb-0">
+                                        <li>Age</li>
+                                        <li>Gender</li>
+                                        <li>Ethnicity</li>
+                                        <li>Residence (urban, suburban, rural)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="academicHeading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#academicCollapse" aria-expanded="false" aria-controls="academicCollapse">
+                                    <i class="fas fa-book me-2"></i> Academic Data
+                                </button>
+                            </h2>
+                            <div id="academicCollapse" class="accordion-collapse collapse" aria-labelledby="academicHeading" data-bs-parent="#datasetRequirementsAccordion">
+                                <div class="accordion-body">
+                                    <ul class="mb-0">
+                                        <li>Course grades</li>
+                                        <li>GPA (Grade Point Average)</li>
+                                        <li>Attendance records</li>
+                                        <li>Study hours per week</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="socioeconomicHeading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#socioeconomicCollapse" aria-expanded="false" aria-controls="socioeconomicCollapse">
+                                    <i class="fas fa-home me-2"></i> Socioeconomic Factors
+                                </button>
+                            </h2>
+                            <div id="socioeconomicCollapse" class="accordion-collapse collapse" aria-labelledby="socioeconomicHeading" data-bs-parent="#datasetRequirementsAccordion">
+                                <div class="accordion-body">
+                                    <ul class="mb-0">
+                                        <li>Family income</li>
+                                        <li>Parental education levels</li>
+                                        <li>Employment status</li>
+                                        <li>Financial aid status</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="behavioralHeading">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#behavioralCollapse" aria-expanded="false" aria-controls="behavioralCollapse">
+                                    <i class="fas fa-chart-bar me-2"></i> Behavioral Patterns
+                                </button>
+                            </h2>
+                            <div id="behavioralCollapse" class="accordion-collapse collapse" aria-labelledby="behavioralHeading" data-bs-parent="#datasetRequirementsAccordion">
+                                <div class="accordion-body">
+                                    <ul class="mb-0">
+                                        <li>Disciplinary records</li>
+                                        <li>Extracurricular activities</li>
+                                        <li>Counseling sessions</li>
+                                        <li>Participation in school events</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Your dataset should also include a target column indicating whether a student has dropped out (1) or not (0).
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Uploaded Datasets</h3>
+                </div>
+                <div class="card-body p-0">
+                    {% if datasets %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Filename</th>
+                                    <th>Size</th>
+                                    <th>Upload Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dataset in datasets %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('dataset_detail', dataset_id=dataset.id) }}" class="text-decoration-none">
+                                            {{ dataset.original_filename }}
+                                        </a>
+                                    </td>
+                                    <td>{{ dataset.rows }} rows × {{ dataset.columns }} cols</td>
+                                    <td>{{ dataset.upload_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('dataset_detail', dataset_id=dataset.id) }}" class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('model') }}?dataset_id={{ dataset.id }}" class="btn btn-outline-info">
+                                                <i class="fas fa-brain"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="p-4 text-center">
+                        <p class="text-muted">No datasets uploaded yet</p>
+                        <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                        <p>Upload your first dataset to get started</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // File upload handling with drag and drop functionality
+    const dragDropArea = document.getElementById('drag-drop-area');
+    const fileInput = document.getElementById('file');
+    const fileInfo = document.getElementById('file-info');
+    const selectedFilename = document.getElementById('selected-filename');
+    const clearFileBtn = document.getElementById('clear-file');
+    const uploadForm = document.getElementById('upload-form');
+    const uploadButton = document.getElementById('upload-button');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    
+    if (dragDropArea && fileInput) {
+        // Handle file selection through the input
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                showSelectedFile(this.files[0]);
+            }
+        });
+        
+        // Handle drag and drop
+        dragDropArea.addEventListener('click', function() {
+            fileInput.click();
+        });
+        
+        dragDropArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('active');
+        });
+        
+        dragDropArea.addEventListener('dragleave', function() {
+            this.classList.remove('active');
+        });
+        
+        dragDropArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('active');
+            
+            if (e.dataTransfer.files.length > 0) {
+                const file = e.dataTransfer.files[0];
+                fileInput.files = e.dataTransfer.files;
+                showSelectedFile(file);
+            }
+        });
+        
+        // Clear selected file
+        if (clearFileBtn) {
+            clearFileBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                fileInput.value = '';
+                fileInfo.classList.add('d-none');
+                dragDropArea.classList.remove('d-none');
+            });
+        }
+        
+        // Show loading overlay on form submission
+        if (uploadForm) {
+            uploadForm.addEventListener('submit', function(e) {
+                // Check if a file is selected
+                if (fileInput.files.length === 0) {
+                    e.preventDefault();
+                    alert('Please select a file to upload');
+                    return;
+                }
+                
+                // Show loading overlay
+                loadingOverlay.classList.add('visible');
+                
+                // Disable submit button to prevent multiple submissions
+                uploadButton.disabled = true;
+                uploadButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Uploading...';
+            });
+        }
+        
+        // Function to show the selected file info
+        function showSelectedFile(file) {
+            const allowedTypes = ['.csv', '.xlsx', '.xls'];
+            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+            
+            if (!allowedTypes.includes(fileExt)) {
+                alert('Please select a valid file. Allowed types: CSV, XLSX, XLS');
+                fileInput.value = '';
+                return;
+            }
+            
+            selectedFilename.textContent = file.name;
+            fileInfo.classList.remove('d-none');
+            dragDropArea.classList.add('d-none');
+        }
+    }
+});
+</script>
+{% endblock %}

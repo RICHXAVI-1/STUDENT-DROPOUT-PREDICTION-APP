@@ -1,0 +1,51 @@
+student_id,age,gender,ethnicity,residence,gpa,attendance,study_hours,course_grade_avg,family_income,parent_education,disciplinary_incidents,extracurricular_activities,dropout
+1001,18,Male,Caucasian,Urban,3.45,92,15,89,75000,Bachelor,0,Yes,0
+1002,19,Female,Hispanic,Urban,2.85,78,8,72,45000,High School,1,No,1
+1003,18,Female,Asian,Suburban,3.78,95,20,92,82000,Master,0,Yes,0
+1004,20,Male,African American,Urban,2.34,65,5,68,38000,High School,3,No,1
+1005,19,Female,Caucasian,Rural,3.12,85,12,81,52000,Associate,0,Yes,0
+1006,21,Male,Hispanic,Urban,1.98,60,4,62,35000,Middle School,4,No,1
+1007,18,Female,African American,Suburban,3.56,90,16,88,68000,Bachelor,0,Yes,0
+1008,19,Male,Caucasian,Rural,2.45,72,6,70,43000,High School,2,No,1
+1009,20,Female,Asian,Urban,3.89,96,22,94,90000,PhD,0,Yes,0
+1010,18,Male,Hispanic,Urban,2.25,68,7,67,40000,High School,1,No,1
+1011,19,Female,Caucasian,Suburban,3.67,93,18,90,79000,Master,0,Yes,0
+1012,20,Male,African American,Urban,2.12,62,5,65,36000,High School,3,No,1
+1013,18,Female,Hispanic,Rural,3.28,87,13,84,55000,Bachelor,0,Yes,0
+1014,19,Male,Asian,Suburban,3.75,94,19,91,85000,Master,0,Yes,0
+1015,20,Female,Caucasian,Urban,2.35,70,8,69,42000,High School,1,No,1
+1016,18,Male,African American,Rural,2.05,63,6,64,37000,Middle School,2,No,1
+1017,19,Female,Hispanic,Urban,3.48,91,17,87,72000,Bachelor,0,Yes,0
+1018,20,Male,Caucasian,Suburban,2.78,76,9,73,47000,Associate,1,Yes,0
+1019,18,Female,Asian,Urban,3.92,97,23,95,95000,PhD,0,Yes,0
+1020,19,Male,African American,Urban,2.15,64,5,66,38000,High School,2,No,1
+1021,20,Female,Hispanic,Rural,3.25,86,14,83,56000,Bachelor,0,Yes,0
+1022,18,Male,Caucasian,Urban,2.32,69,7,68,41000,High School,1,No,1
+1023,19,Female,African American,Suburban,3.58,92,17,89,74000,Master,0,Yes,0
+1024,20,Male,Asian,Urban,3.82,95,21,93,88000,PhD,0,Yes,0
+1025,18,Female,Hispanic,Rural,2.38,71,8,70,44000,High School,1,No,1
+1026,19,Male,Caucasian,Suburban,3.15,84,12,82,54000,Associate,0,Yes,0
+1027,20,Female,African American,Urban,2.08,61,4,63,36000,Middle School,3,No,1
+1028,18,Male,Hispanic,Rural,3.52,90,16,88,70000,Bachelor,0,Yes,0
+1029,19,Female,Asian,Urban,3.86,96,22,94,92000,Master,0,Yes,0
+1030,20,Male,Caucasian,Suburban,2.42,73,9,71,46000,High School,1,No,1
+1031,18,Female,African American,Urban,2.22,67,6,66,39000,High School,2,No,1
+1032,19,Male,Hispanic,Rural,3.35,88,15,85,64000,Bachelor,0,Yes,0
+1033,20,Female,Caucasian,Urban,2.75,75,10,74,48000,Associate,1,Yes,0
+1034,18,Male,Asian,Suburban,3.95,98,24,96,98000,PhD,0,Yes,0
+1035,19,Female,African American,Rural,2.18,65,6,67,40000,High School,2,No,1
+1036,20,Male,Hispanic,Urban,3.22,85,13,83,58000,Bachelor,0,Yes,0
+1037,18,Female,Caucasian,Suburban,2.28,68,7,68,42000,High School,1,No,1
+1038,19,Male,African American,Urban,3.62,93,18,90,76000,Master,0,Yes,0
+1039,20,Female,Asian,Rural,3.85,95,21,94,86000,PhD,0,Yes,0
+1040,18,Male,Hispanic,Urban,2.32,70,8,69,43000,High School,1,No,1
+1041,19,Female,Caucasian,Rural,3.18,85,14,83,57000,Bachelor,0,Yes,0
+1042,20,Male,African American,Suburban,2.05,62,5,64,37000,Middle School,3,No,1
+1043,18,Female,Hispanic,Urban,3.55,91,17,88,73000,Master,0,Yes,0
+1044,19,Male,Asian,Rural,3.88,97,23,95,94000,PhD,0,Yes,0
+1045,20,Female,Caucasian,Urban,2.38,72,9,70,45000,High School,1,No,1
+1046,18,Male,African American,Suburban,2.24,68,7,67,40000,High School,2,No,1
+1047,19,Female,Hispanic,Rural,3.32,87,15,84,62000,Bachelor,0,Yes,0
+1048,20,Male,Caucasian,Urban,2.72,74,10,73,47000,Associate,0,Yes,0
+1049,18,Female,Asian,Suburban,3.94,98,24,96,97000,PhD,0,Yes,0
+1050,19,Male,African American,Urban,2.15,65,6,66,39000,High School,2,No,1
